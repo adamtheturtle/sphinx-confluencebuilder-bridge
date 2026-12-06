@@ -137,7 +137,7 @@ def _mention_configuration(
     return _MentionConfiguration(users=users, server_url=url)
 
 
-# Docutils role functions return nodes and messages as a tuple.
+# The role callback API returns nodes and messages as a tuple.
 @beartype
 def _link_role(  # noqa: NTR001
     # We allow multiple unused function arguments, to match the Sphinx API.
@@ -161,7 +161,7 @@ def _link_role(  # noqa: NTR001
     return [node], []
 
 
-# Docutils role functions return nodes and messages as a tuple.
+# The role callback API returns nodes and messages as a tuple.
 @beartype
 def _mention_role(  # noqa: NTR001
     # We allow multiple unused function arguments, to match the Sphinx API.
@@ -204,7 +204,7 @@ def _mention_role(  # noqa: NTR001
     return [node], []
 
 
-# Docutils role functions return nodes and messages as a tuple.
+# The role callback API returns nodes and messages as a tuple.
 @beartype
 def _doc_role(  # noqa: NTR001
     role: str,

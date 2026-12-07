@@ -158,7 +158,7 @@ def _mention_link(*, app: Sphinx, text: str) -> str:
 
 @beartype
 def _resolve_fallback_roles(app: Sphinx, doctree: nodes.document) -> None:
-    """Replace the parser's inline role nodes with ordinary references."""
+    """Replace inline role nodes with ordinary references."""
     for link in list(doctree.findall(condition=_ConfluenceLink)):
         text = link.astext()
         link.replace_self(

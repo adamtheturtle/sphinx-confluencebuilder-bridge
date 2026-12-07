@@ -441,13 +441,3 @@ whitelines = 1
 [tool.no_defaults]
 private_only = true
 per_file_enforcement."tests/**" = "all"
-
-[tool.strict_kwargs]
-# Existing callable contracts retained during the KW003 rollout.
-ignore_definitions = [
-    "src.sphinx_confluencebuilder_bridge._connect_confluence_to_html_builder",
-    "src.sphinx_confluencebuilder_bridge._doc_role",
-    "src.sphinx_confluencebuilder_bridge._link_role",
-    "src.sphinx_confluencebuilder_bridge._mention_role",
-    "src.sphinx_confluencebuilder_bridge.setup",
-]

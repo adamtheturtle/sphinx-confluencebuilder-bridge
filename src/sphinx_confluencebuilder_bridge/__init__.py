@@ -146,6 +146,7 @@ def _link_role(  # noqa: NTR001
     text: str,
     lineno: int,
     inliner: Inliner,
+    /,
 ) -> tuple[list[Node], list[SystemMessage]]:
     """A role to create a link.
 
@@ -170,6 +171,7 @@ def _mention_role(  # noqa: NTR001
     text: str,
     lineno: int,
     inliner: Inliner,
+    /,
 ) -> tuple[list[Node], list[SystemMessage]]:
     """A role to create a mention link.
 
@@ -212,6 +214,7 @@ def _doc_role(  # noqa: NTR001
     text: str,
     lineno: int,
     inliner: Inliner,
+    /,
 ) -> tuple[list[Node], Sequence[system_message]]:
     """
     This role acts just like the ``:doc:`` role, linking to other
@@ -234,7 +237,7 @@ def _doc_role(  # noqa: NTR001
 
 
 @beartype
-def _connect_confluence_to_html_builder(app: Sphinx) -> None:
+def _connect_confluence_to_html_builder(app: Sphinx, /) -> None:
     """
     Allow ``sphinx-confluencebuilder`` directives and roles to be used
     with the
@@ -270,7 +273,7 @@ def _connect_confluence_to_html_builder(app: Sphinx) -> None:
 
 
 @beartype
-def setup(app: Sphinx) -> ExtensionMetadata:
+def setup(app: Sphinx, /) -> ExtensionMetadata:
     """
     Allow ``sphinx-confluencebuilder`` directives and roles to be used
     with the

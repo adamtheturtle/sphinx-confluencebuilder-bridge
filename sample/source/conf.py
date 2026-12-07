@@ -4,6 +4,7 @@
 # pylint: disable=invalid-name
 
 extensions = [
+    "sphinx.ext.coverage",
     "sphinxcontrib.confluencebuilder",
     "sphinx_confluencebuilder_bridge",
     "sphinx_toolbox.rest_example",
@@ -24,3 +25,5 @@ confluence_mentions = {
 }
 
 confluence_server_url = "https://example.com/wiki/"
+
+coverage_modules = ["sphinx_confluencebuilder_bridge"]

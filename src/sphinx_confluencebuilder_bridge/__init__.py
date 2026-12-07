@@ -162,7 +162,9 @@ def _resolve_fallback_roles(app: Sphinx, doctree: nodes.document) -> None:
     for link in list(doctree.findall(_ConfluenceLink)):
         text = link.astext()
         link.replace_self(
-            new=nodes.reference(rawsource=link.rawsource, text=text, refuri=text)
+            new=nodes.reference(
+                rawsource=link.rawsource, text=text, refuri=text
+            )
         )
     for mention in list(doctree.findall(_ConfluenceMention)):
         text = mention.astext()

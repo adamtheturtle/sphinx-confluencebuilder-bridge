@@ -450,4 +450,3 @@ per_file_enforcement."tests/**" = "all"
 
 [tool.strict_kwargs]
 select = [ "ALL" ]
-definition_paths = [ "src" ]

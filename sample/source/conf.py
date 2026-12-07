@@ -25,3 +25,5 @@ confluence_mentions = {
 }
 
 confluence_server_url = "https://example.com/wiki/"
+
+coverage_modules = ["sphinx_confluencebuilder_bridge"]

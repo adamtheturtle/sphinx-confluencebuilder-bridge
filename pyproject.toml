@@ -319,6 +319,7 @@ ignore_names = [
     "confluence_mentions",
     "confluence_server_url",
     "copybutton_exclude",
+    "coverage_modules",
     "extensions",
     "final_argument_whitespace",
     # pytest fixtures - we name fixtures like this for this purpose

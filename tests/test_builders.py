@@ -153,7 +153,7 @@ def test_setup(
     """
     (tmp_path / "conf.py").touch()
     app = make_app(srcdir=tmp_path)
-    result = sphinx_confluencebuilder_bridge.setup(app=app)
+    result = sphinx_confluencebuilder_bridge.setup(app)
     assert result == {
         "parallel_read_safe": True,
         "parallel_write_safe": True,

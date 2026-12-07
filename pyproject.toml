@@ -84,7 +84,7 @@ dev = [
     "sphinx-toolbox==4.4.0",
     "sphinxcontrib-confluencebuilder==3.3.0",
     "sphinxcontrib-spelling==8.0.2",
-    "strict-kwargs==2026.11.14",
+    "strict-kwargs==2026.12.7.post1",
     "towncrier==26.9.0",
     "ty==0.0.115",
     "types-docutils==0.23.0.20261122",
@@ -441,3 +441,7 @@ whitelines = 1
 [tool.no_defaults]
 private_only = true
 per_file_enforcement."tests/**" = "all"
+
+[tool.strict_kwargs]
+require_explicit_parameter_kinds = true
+definition_paths = [ "src" ]

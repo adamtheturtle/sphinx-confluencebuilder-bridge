@@ -157,7 +157,7 @@ def _mention_link(*, app: Sphinx, text: str) -> str:
 
 
 @beartype
-def _resolve_fallback_roles(app: Sphinx, doctree: nodes.document) -> None:
+def _resolve_fallback_roles(app: Sphinx, doctree: nodes.document, /) -> None:
     """Replace inline role nodes with ordinary references."""
     for link in list(doctree.findall(condition=_ConfluenceLink)):
         text = link.astext()
@@ -178,7 +178,7 @@ def _resolve_fallback_roles(app: Sphinx, doctree: nodes.document) -> None:
 
 
 @beartype
-def _connect_confluence_to_html_builder(app: Sphinx) -> None:
+def _connect_confluence_to_html_builder(app: Sphinx, /) -> None:
     """
     Allow ``sphinx-confluencebuilder`` directives and roles to be used
     with the
@@ -228,7 +228,7 @@ def _connect_confluence_to_html_builder(app: Sphinx) -> None:
 
 
 @beartype
-def setup(app: Sphinx) -> ExtensionMetadata:
+def setup(app: Sphinx, /) -> ExtensionMetadata:
     """
     Allow ``sphinx-confluencebuilder`` directives and roles to be used
     with the

@@ -3,7 +3,6 @@ Sphinx extension to enable using directives and roles from Atlassian
 Confluence® Builder for Sphinx in other Sphinx builders such as HTML.
 """
 
-from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from importlib.metadata import version
 from typing import TypeGuard, TypeVar
@@ -12,13 +11,11 @@ from urllib.parse import urljoin
 from beartype import beartype
 from beartype.door import TypeHint
 from docutils import nodes
-from docutils.nodes import Node, system_message
+from docutils.nodes import Node
 from docutils.parsers.rst import directives
 from docutils.parsers.rst.directives.parts import Contents
-from docutils.parsers.rst.states import Inliner
-from docutils.utils import SystemMessage
+from docutils.parsers.rst.roles import GenericRole
 from sphinx.application import Sphinx
-from sphinx.environment import BuildEnvironment
 from sphinx.errors import ExtensionError
 from sphinx.util.docutils import is_directive_registered, is_role_registered
 from sphinx.util.typing import ExtensionMetadata
@@ -103,15 +100,6 @@ class _MentionConfiguration:
     server_url: str | None
 
 
-@beartype
-def _environment(inliner: Inliner, /) -> BuildEnvironment:
-    """Return a runtime-validated Sphinx build environment."""
-    settings: Mapping[str, object] = vars(inliner.document.settings)
-    return _require_type(
-        settings["env"], expected_type=BuildEnvironment, name="env"
-    )
-
-
 def _is_mention_users(value: object, /) -> TypeGuard[dict[str, str]]:
     """Check the optional mapping from usernames to Confluence IDs."""
     return TypeHint(hint=dict[str, str]).is_bearable(obj=value)
@@ -137,100 +125,56 @@ def _mention_configuration(
     return _MentionConfiguration(users=users, server_url=url)
 
 
-# The role callback API returns nodes and messages as a tuple.
+class _ConfluenceLink(nodes.Inline, nodes.TextElement):
+    """A link awaiting conversion to a standard reference."""
+
+
+class _ConfluenceMention(nodes.Inline, nodes.TextElement):
+    """A team mention awaiting the configured Confluence URL."""
+
+
 @beartype
-def _link_role(  # noqa: NTR001
-    # We allow multiple unused function arguments, to match the Sphinx API.
-    role: str,
-    rawtext: str,
-    text: str,
-    lineno: int,
-    inliner: Inliner,
-) -> tuple[list[Node], list[SystemMessage]]:
-    """A role to create a link.
-
-    Use this when the source uses ``confluence_link``, and we put in nodes
-    which can be link checked.
-    """
-    del role
-    del lineno
-    del inliner
-    link_text = text
-    link_url = text
-    node = nodes.reference(rawsource=rawtext, text=link_text, refuri=link_url)
-    return [node], []
-
-
-# The role callback API returns nodes and messages as a tuple.
-@beartype
-def _mention_role(  # noqa: NTR001
-    # We allow multiple unused function arguments, to match the Sphinx API.
-    role: str,
-    rawtext: str,
-    text: str,
-    lineno: int,
-    inliner: Inliner,
-) -> tuple[list[Node], list[SystemMessage]]:
-    """A role to create a mention link.
-
-    On Confluence, mention links are rendered nicely with the user's
-    full name, linking to their profile. For the HTML builder, we render
-    a link with the user's user ID, linking to their profile.
-    """
-    del role
-    del lineno
-    link_text = f"@{text}"
-    env = _environment(inliner)
-    users: object = env.config["confluence_mentions"]
-    server: object = env.config["confluence_server_url"]
+def _mention_link(*, app: Sphinx, text: str) -> str:
+    """Resolve a mention using the current project's configuration."""
+    users: object = app.config["confluence_mentions"]
+    server: object = app.config["confluence_server_url"]
     configuration = _mention_configuration(users=users, server_url=server)
-
     if configuration.server_url is None:
         message = (
             "The 'confluence_server_url' configuration value is required "
             "for the 'confluence_mention' role."
         )
         raise ExtensionError(message=message)
-
-    if configuration.users is None or text not in configuration.users:
-        mention_id = text
-    else:
-        mention_id: str = configuration.users[text]
+    mention_id = (
+        text
+        if configuration.users is None
+        else configuration.users.get(text, text)
+    )
     server_url = configuration.server_url
     if not server_url.endswith("/"):
         server_url = f"{server_url}/"
-    link_url = urljoin(base=server_url, url=f"people/{mention_id}")
-    node = nodes.reference(rawsource=rawtext, text=link_text, refuri=link_url)
-    return [node], []
+    return urljoin(base=server_url, url=f"people/{mention_id}")
 
 
-# The role callback API returns nodes and messages as a tuple.
 @beartype
-def _doc_role(  # noqa: NTR001
-    role: str,
-    rawtext: str,
-    text: str,
-    lineno: int,
-    inliner: Inliner,
-) -> tuple[list[Node], Sequence[system_message]]:
-    """
-    This role acts just like the ``:doc:`` role, linking to other
-    documents in
-    this project.
-    """
-    env = _environment(inliner)
-    std_domain = env.get_domain(domainname="std")
-    doc_role = std_domain.role(name="doc")
-    assert doc_role is not None
-    return doc_role(
-        role,
-        rawtext,
-        text,
-        lineno,
-        inliner,
-        options={},
-        content=[],
-    )
+def _resolve_fallback_roles(app: Sphinx, doctree: nodes.document) -> None:
+    """Replace inline role nodes with ordinary references."""
+    for link in list(doctree.findall(condition=_ConfluenceLink)):
+        text = link.astext()
+        link.replace_self(
+            new=nodes.reference(
+                rawsource=link.rawsource, text=text, refuri=text
+            )
+        )
+    for mention in list(doctree.findall(condition=_ConfluenceMention)):
+        text = mention.astext()
+        mention.replace_self(
+            new=nodes.reference(
+                rawsource=mention.rawsource,
+                text=f"@{text}",
+                refuri=_mention_link(app=app, text=text),
+            )
+        )
 
 
 @beartype
@@ -264,9 +208,23 @@ def _connect_confluence_to_html_builder(app: Sphinx) -> None:
         # ``format`` rather than its ``name`` so that HTML-family builders
         # such as ``dirhtml`` and ``singlehtml`` are also supported.
         app.add_directive(name="confluence_viewpdf", cls=PdfIncludeDirective)
-    app.add_role(name="confluence_link", role=_link_role)
-    app.add_role(name="confluence_doc", role=_doc_role)
-    app.add_role(name="confluence_mention", role=_mention_role)
+    app.add_role(
+        name="confluence_link",
+        role=GenericRole(
+            role_name="confluence_link", node_class=_ConfluenceLink
+        ),
+    )
+    standard_domain = app.env.get_domain(domainname="std")
+    doc_role = standard_domain.role(name="doc")
+    assert doc_role is not None
+    app.add_role(name="confluence_doc", role=doc_role)
+    app.add_role(
+        name="confluence_mention",
+        role=GenericRole(
+            role_name="confluence_mention", node_class=_ConfluenceMention
+        ),
+    )
+    _ = app.connect(event="doctree-read", callback=_resolve_fallback_roles)
 
 
 @beartype

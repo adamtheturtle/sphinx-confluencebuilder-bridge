@@ -63,6 +63,7 @@ dev = [
     "no-defaults==2026.9.1",
     "no-tuple-returns==2026.12.7",
     "prek==0.6.0",
+    "pydoclint==0.12.0",
     "pydocstringformatter==1.0.0",
     "pylint[spelling]==4.1.5",
     "pyproject-fmt==2.31.4",
@@ -86,7 +87,7 @@ dev = [
     "sphinxcontrib-spelling==8.0.2",
     "strict-kwargs==2026.12.7.post4",
     "towncrier==26.9.0",
-    "ty==1.1.0",
+    "ty==1.2.0",
     "types-docutils==0.23.0.20261122",
     "vale==3.29.0.0",
     "vulture==2.16",
@@ -265,6 +266,15 @@ SPELLING.spelling-private-dict-file = "spelling_private_dict.txt"
 # Tells whether to store unknown words to indicated private dictionary in
 # --spelling-private-dict-file option instead of raising a message.
 SPELLING.spelling-store-unknown-words = "no"
+
+[tool.pydoclint]
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-style-mismatch = true
+check-yield-types = false
+include-stub-files = true
+should-declare-assert-error-if-assert-statement-exists = true
+style = "google"
 
 [tool.interrogate]
 fail-under = 100
@@ -450,3 +460,10 @@ per_file_enforcement."tests/**" = "all"
 
 [tool.strict_kwargs]
 select = [ "ALL" ]
+
+[tool.fixit]
+disable = [ "fixit.rules" ]
+enable = [
+    "fixit.rules:NoNamedTuple",
+    "fixit.rules.extra:ExplicitFrozenDataclass",
+]

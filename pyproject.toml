@@ -8,7 +8,7 @@ requires = [
 [project]
 name = "sphinx-confluencebuilder-bridge"
 description = "Extension for Sphinx which enables using directives and roles from Atlassian® Confluence® Builder for Sphinx in other Sphinx builders such as HTML."
-readme = { file = "README.rst", content-type = "text/x-rst" }
+readme = { file = "README.md", content-type = "text/markdown" }
 keywords = [
     "confluence",
     "documentation",

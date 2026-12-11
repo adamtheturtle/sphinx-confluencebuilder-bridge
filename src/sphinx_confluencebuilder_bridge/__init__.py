@@ -5,7 +5,7 @@ Confluence® Builder for Sphinx in other Sphinx builders such as HTML.
 
 from dataclasses import dataclass
 from importlib.metadata import version
-from typing import TypeGuard, TypeVar
+from typing import TypeGuard, override
 from urllib.parse import urljoin
 
 from beartype import beartype
@@ -25,14 +25,11 @@ from sphinx.util.typing import ExtensionMetadata
 from sphinx_simplepdf.directives.pdfinclude import (  # pyright: ignore[reportMissingTypeStubs]
     PdfIncludeDirective,
 )
-from typing_extensions import override
-
-_T = TypeVar("_T")
 
 
-def _require_type(
-    value: object, /, *, expected_type: type[_T], name: str
-) -> _T:
+def _require_type[T](
+    value: object, /, *, expected_type: type[T], name: str
+) -> T:
     """Validate values provided by the document parser and extension."""
     if not isinstance(value, expected_type):
         msg = f"{name} must be a {expected_type.__name__}"

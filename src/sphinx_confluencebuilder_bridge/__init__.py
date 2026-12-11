@@ -5,7 +5,7 @@ Confluence® Builder for Sphinx in other Sphinx builders such as HTML.
 
 from dataclasses import dataclass
 from importlib.metadata import version
-from typing import TypeGuard, TypeVar, override
+from typing import TypeGuard, override
 from urllib.parse import urljoin
 
 from beartype import beartype
@@ -25,8 +25,6 @@ from sphinx.util.typing import ExtensionMetadata
 from sphinx_simplepdf.directives.pdfinclude import (  # pyright: ignore[reportMissingTypeStubs]
     PdfIncludeDirective,
 )
-
-_T = TypeVar("_T")
 
 
 def _require_type[T](

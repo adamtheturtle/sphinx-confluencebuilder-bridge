@@ -69,4 +69,4 @@ See `CONTRIBUTING.rst <./CONTRIBUTING.rst>`_.
    :target: https://github.com/adamtheturtle/sphinx-confluencebuilder-bridge/actions
 .. |PyPI| image:: https://badge.fury.io/py/sphinx-confluencebuilder-bridge.svg
    :target: https://badge.fury.io/py/sphinx-confluencebuilder-bridge
-.. |minimum-python-version| replace:: 3.11
+.. |minimum-python-version| replace:: 3.13

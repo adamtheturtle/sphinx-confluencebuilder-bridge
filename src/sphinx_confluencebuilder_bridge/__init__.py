@@ -29,9 +29,9 @@ from sphinx_simplepdf.directives.pdfinclude import (  # pyright: ignore[reportMi
 _T = TypeVar("_T")
 
 
-def _require_type[_T](
-    value: object, /, *, expected_type: type[_T], name: str
-) -> _T:
+def _require_type[T](
+    value: object, /, *, expected_type: type[T], name: str
+) -> T:
     """Validate values provided by the document parser and extension."""
     if not isinstance(value, expected_type):
         msg = f"{name} must be a {expected_type.__name__}"

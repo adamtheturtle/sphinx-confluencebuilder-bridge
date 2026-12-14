@@ -25,6 +25,7 @@ from sphinx.util.typing import ExtensionMetadata
 from sphinx_simplepdf.directives.pdfinclude import (  # pyright: ignore[reportMissingTypeStubs]
     PdfIncludeDirective,
 )
+from unopt import unwrap
 
 
 def _require_type[T](
@@ -212,8 +213,7 @@ def _connect_confluence_to_html_builder(app: Sphinx, /) -> None:
         ),
     )
     standard_domain = app.env.get_domain(domainname="std")
-    doc_role = standard_domain.role(name="doc")
-    assert doc_role is not None
+    doc_role = unwrap(obj=standard_domain.role(name="doc"))
     app.add_role(name="confluence_doc", role=doc_role)
     app.add_role(
         name="confluence_mention",

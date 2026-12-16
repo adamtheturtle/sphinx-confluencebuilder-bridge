@@ -87,7 +87,7 @@ dev = [
     "strict-kwargs==2026.12.7.post4",
     "towncrier==26.9.0",
     "ty==1.4.0",
-    "types-docutils==0.23.0.20261122",
+    "types-docutils==0.23.1.20261212",
     "unopt==0.3.0",
     "vale==3.29.0.0",
     "vulture==2.16",
